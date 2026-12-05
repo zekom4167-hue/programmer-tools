@@ -229,3 +229,6 @@ html[data-theme="light"] .mz-keys li{border-top-color:#eef1fa}
 html[data-theme="light"] .mz-keys kbd{background:#eef2fb;border-color:#d7ddf0;color:#2b3556}
 .mz-help-x{position:absolute;top:12px;left:14px;background:transparent;border:0;color:#8e99c0;font-size:20px;cursor:pointer}
 nav a[aria-current="page"]{color:#5eead4;font-weight:700}
+/* v13: performance */
+.grid .card{content-visibility:auto;contain-intrinsic-size:auto 130px}
+.mz-rel-grid a,.mz-cmp-res button{contain:layout style}
