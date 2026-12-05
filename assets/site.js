@@ -720,6 +720,54 @@ function facts(){
     });
   });
 }
-function init(){headerBtn();data();initTool();homeSearch();mountCmp();pwa();theme();a11y();shortcuts();perf();version();daily();facts();}
+
+/* ---------- v19: share card ---------- */
+function shareCard(name,cat,price,url){
+  var W2=1200,H2=630;
+  var cv=doc.createElement('canvas');cv.width=W2;cv.height=H2;
+  var x=cv.getContext('2d');
+  var g=x.createLinearGradient(0,0,W2,H2);
+  g.addColorStop(0,'#0a0f1e');g.addColorStop(.55,'#111c3d');g.addColorStop(1,'#0a0f1e');
+  x.fillStyle=g;x.fillRect(0,0,W2,H2);
+  x.strokeStyle='rgba(94,234,212,.35)';x.lineWidth=3;x.strokeRect(28,28,W2-56,H2-56);
+  x.fillStyle='#5eead4';x.font='700 30px Tahoma,Arial,sans-serif';x.textAlign='right';x.direction='rtl';
+  x.fillText('أدوات المبرمج · MZEKO',W2-70,110);
+  x.fillStyle='#ffffff';x.font='700 76px Tahoma,Arial,sans-serif';
+  var nm=name.length>26?name.slice(0,25)+'…':name;
+  x.fillText(nm,W2-70,250);
+  x.fillStyle='#aab4d4';x.font='400 34px Tahoma,Arial,sans-serif';
+  x.fillText(cat+' · '+price,W2-70,310);
+  x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=2;x.beginPath();x.moveTo(70,H2-120);x.lineTo(W2-70,H2-120);x.stroke();
+  x.fillStyle='#7aa2ff';x.font='400 24px ui-monospace,Menlo,Consolas,monospace';x.direction='ltr';x.textAlign='left';
+  x.fillText(url,70,H2-70);
+  x.fillStyle='#5eead4';x.font='700 26px Tahoma,Arial,sans-serif';x.textAlign='right';
+  x.fillText('MZEKO',W2-70,H2-70);
+  return cv;
+}
+MZ.shareCard=shareCard;
+function shareUI(){
+  var ctx=toolCtx();if(!ctx)return;
+  var cur=curPage();
+  data().then(function(d){
+    var me=null;for(var i=0;i<d.tools.length;i++)if(d.tools[i].s===cur){me=d.tools[i];break}
+    if(!me)return;
+    var bar=ctx.main.querySelector('.mz-facts-b');
+    if(!bar||bar.querySelector('[data-card]'))return;
+    var b=doc.createElement('button');b.type='button';b.className='mz-fbtn';b.dataset.card='1';
+    b.textContent='بطاقة الأداة (صورة)';
+    b.addEventListener('click',function(){
+      var cv=shareCard(me.n,me.c,me.p,'zekom4167-hue.github.io/programmer-tools/'+me.s);
+      cv.toBlob(function(blob){
+        if(!blob){toast('المتصفح مش قادر يعمل الصورة');return}
+        var a=doc.createElement('a');a.href=URL.createObjectURL(blob);
+        a.download='mzeko-'+me.s.replace('.html','')+'.png';a.click();
+        setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+        toast('تم تنزيل بطاقة الأداة');
+      },'image/png');
+    });
+    bar.appendChild(b);
+  });
+}
+function init(){headerBtn();data();initTool();homeSearch();mountCmp();pwa();theme();a11y();shortcuts();perf();version();daily();facts();shareUI();}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init);else init();
 })();
