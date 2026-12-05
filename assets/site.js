@@ -469,6 +469,45 @@ function pwa(){
   W.addEventListener('appinstalled',function(){dp=null;btn(false)});
   MZ.install={prompt:function(){if(dp){dp.prompt();return true}return false},available:function(){return !!dp}};
 }
-function init(){headerBtn();data();initTool();homeSearch();mountCmp();pwa();}
+
+/* ---------- v6: theme ---------- */
+function theme(){
+  var K='mz_theme',root=doc.documentElement;
+  var mq=W.matchMedia?W.matchMedia('(prefers-color-scheme: light)'):null;
+  var mode=MZ.store.get(K,'system');
+  function resolved(m){return m==='light'?'light':m==='dark'?'dark':(mq&&mq.matches?'light':'dark')}
+  function apply(){
+    var r=resolved(mode);
+    root.setAttribute('data-theme',r);
+    root.style.colorScheme=r;
+    var m=doc.querySelector('meta[name="theme-color"]');
+    if(m)m.setAttribute('content',r==='light'?'#f5f7ff':'#0a0f1e');
+    paint();
+  }
+  function label(){
+    return mode==='system'?'تلقائي':mode==='light'?'فاتح':'غامق';
+  }
+  function icon(){return mode==='system'?'◐':mode==='light'?'☀':'☾'}
+  var btn=null;
+  function paint(){
+    if(!btn)return;
+    btn.innerHTML='<span>'+icon()+'</span>'+label();
+    btn.setAttribute('aria-label','المظهر: '+label()+' — اضغط للتغيير');
+    btn.title='المظهر: '+label();
+  }
+  var nav=doc.querySelector('header nav');
+  if(nav){
+    btn=doc.createElement('button');btn.type='button';btn.className='mz-th';
+    btn.addEventListener('click',function(){
+      mode=mode==='system'?'light':mode==='light'?'dark':'system';
+      MZ.store.set(K,mode);apply();
+    });
+    nav.insertBefore(btn,nav.firstChild);
+  }
+  if(mq&&mq.addEventListener)mq.addEventListener('change',function(){if(mode==='system')apply()});
+  apply();
+  MZ.theme={set:function(m){mode=m;MZ.store.set(K,m);apply()},get:function(){return mode},resolved:resolved};
+}
+function init(){headerBtn();data();initTool();homeSearch();mountCmp();pwa();theme();}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init);else init();
 })();
