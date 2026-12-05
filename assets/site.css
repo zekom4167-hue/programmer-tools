@@ -47,3 +47,13 @@
 .mz-pn b{color:#5eead4;font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mz-pn .nx{text-align:end}
 @media print{#mz-prog,.mz-toc,.mz-rel,.mz-pn{display:none}}
+/* v3: home search 2.0 */
+mark{background:rgba(94,234,212,.26);color:#eafffb;border-radius:3px;padding:0 2px}
+.card.mz-act{outline:2px solid #5eead4;outline-offset:3px}
+.mz-hist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;padding:10px 6vw 0;font-size:13px;color:#6f7aa3}
+.mz-hist b{font-weight:400;color:#6f7aa3}
+.mz-hist button{background:#121b38;border:1px solid #26325f;color:#c8d2ee;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.mz-hist button:hover{border-color:#5eead4;color:#fff}
+.mz-sug{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.mz-sug a{background:#121b38;border:1px solid #26325f;border-radius:999px;padding:5px 14px;font-size:14px}
+.mz-sug a:hover{border-color:#5eead4;text-decoration:none}

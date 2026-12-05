@@ -236,6 +236,152 @@ function initTool(){
   progress();toc(ctx);
   data().then(function(d){related(ctx,d)});
 }
-function init(){headerBtn();data();initTool();}
+
+/* ---------- v3: home search 2.0 ---------- */
+function lev1(a,b){
+  if(Math.abs(a.length-b.length)>1)return false;
+  var i=0,j=0,e=0;
+  while(i<a.length&&j<b.length){
+    if(a[i]===b[j]){i++;j++;continue}
+    if(++e>1)return false;
+    if(a.length>b.length)i++;
+    else if(a.length<b.length)j++;
+    else{i++;j++;}
+  }
+  if(i<a.length||j<b.length)e++;
+  return e<=1;
+}
+function lev(a,b){
+  var m=a.length,n=b.length,d=[];
+  for(var i=0;i<=m;i++){d[i]=[i];for(var j=1;j<=n;j++)d[i][j]=0}
+  for(var j=0;j<=n;j++)d[0][j]=j;
+  for(var i=1;i<=m;i++)for(var j=1;j<=n;j++)
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+function homeSearch(){
+  var q=doc.getElementById('q'),grid=doc.querySelector('.grid');
+  if(!q||!grid||!grid.querySelector('.card'))return;
+  var cards=[].slice.call(grid.querySelectorAll('.card'));
+  var count=doc.getElementById('count'),empty=doc.getElementById('empty');
+  cards.forEach(function(c){
+    var h=c.querySelector('h3'),p=c.querySelector('p');
+    c._h3=h;c._p=p;c._t3=h?h.textContent:'';c._tp=p?p.textContent:'';
+    c._free=(c.querySelector('.tag')||{textContent:''}).textContent.indexOf('مجاني')>=0;
+    var sm=c.querySelector('small');
+    c._blob=MZ.norm([c._t3,(sm?sm.textContent:''),c.getAttribute('data-cat')||'',c._tp,c.getAttribute('data-k')||''].join(' '));
+    c._toks=c._blob.split(/\s+/).filter(Boolean);
+  });
+  var HIST='mz_srch';
+  function hist(){var h=MZ.store.get(HIST,[]);return Array.isArray(h)?h:[]}
+  function pushHist(v){
+    v=String(v||'').trim();if(v.length<2)return;
+    var h=hist().filter(function(x){return x!==v});h.unshift(v);MZ.store.set(HIST,h.slice(0,6));drawHist();
+  }
+  var hbox=null;
+  function drawHist(){
+    var h=hist();
+    if(!hbox){
+      if(!h.length)return;
+      hbox=doc.createElement('div');hbox.className='mz-hist';
+      q.parentNode.insertBefore(hbox,q.nextSibling);
+    }
+    if(!h.length){hbox.remove();hbox=null;return}
+    hbox.innerHTML='<b>بحث سابق:</b>';
+    h.slice(0,5).forEach(function(v){
+      var b=doc.createElement('button');b.type='button';b.textContent=v;
+      b.addEventListener('click',function(){q.value=v;run();q.focus()});
+      hbox.appendChild(b);
+    });
+    var c=doc.createElement('button');c.type='button';c.textContent='مسح';
+    c.addEventListener('click',function(){MZ.store.set(HIST,[]);drawHist()});
+    hbox.appendChild(c);
+  }
+  function wordOk(w,toks){
+    for(var i=0;i<toks.length;i++){
+      var t=toks[i];
+      if(t.indexOf(w)>=0)return true;
+      if(w.length>=5&&t.length>=3&&lev1(w,t))return true;
+    }
+    return false;
+  }
+  function markText(txt,words){
+    return String(txt).split(/(\s+)/).map(function(tk){
+      if(!tk.trim())return tk;
+      var nt=MZ.norm(tk),hit=false;
+      for(var i=0;i<words.length;i++){var w=words[i];if(nt.indexOf(w)>=0||(w.length>=5&&nt.length>=3&&lev1(w,nt))){hit=true;break}}
+      return hit?'<mark>'+MZ.esc(tk)+'</mark>':MZ.esc(tk);
+    }).join('');
+  }
+  function hl(c,words){
+    if(!c._h3)return;
+    if(!words.length){
+      if(c._h3.innerHTML!==MZ.esc(c._t3))c._h3.textContent=c._t3;
+      if(c._p&&c._p.innerHTML!==MZ.esc(c._tp))c._p.textContent=c._tp;
+      return;
+    }
+    c._h3.innerHTML=markText(c._t3,words);
+    if(c._p)c._p.innerHTML=markText(c._tp,words);
+  }
+  function curCat(){var s=doc.querySelector('.cats span.on');return s?(s.dataset.c||''):''}
+  function curPr(){var s=doc.querySelector('.price span.on');return s?(s.dataset.p||''):''}
+  function favs(){var f=MZ.store.get('mz_fav',[]);return Array.isArray(f)?f:[]}
+  var vis=[],act=-1;
+  function suggest(raw){
+    var w=MZ.norm(raw).split(' ')[0]||'';
+    if(!w)return [];
+    var sc=[];
+    cards.forEach(function(c){
+      var name=(c.querySelector('h3')||{textContent:''}).textContent;
+      sc.push([lev(w,MZ.norm(name).split(' ')[0]),name,c.getAttribute('href')]);
+    });
+    sc.sort(function(a,b){return a[0]-b[0]});
+    return sc.slice(0,3).filter(function(x){return x[0]<=Math.max(3,w.length-1)});
+  }
+  function run(){
+    var raw=q.value.trim(),nw=MZ.norm(raw).split(' ').filter(Boolean);
+    var cat=curCat(),pr=curPr(),fv=favs(),n=0;
+    vis=[];act=-1;
+    cards.forEach(function(c){
+      var ok=true;
+      for(var i=0;i<nw.length&&ok;i++)ok=wordOk(nw[i],c._toks);
+      if(ok&&cat){ok=(cat==='__fav')?fv.indexOf(c._h)>=0:c._c===cat}
+      if(ok&&pr){ok=(pr==='مجاني')?c._free:(c._p===pr)}
+      c.style.display=ok?'':'none';
+      c.classList.remove('mz-act');
+      if(ok){n++;vis.push(c)}
+      hl(c,ok?nw:[]);
+    });
+    count.textContent=n+' نتيجة';
+    count.setAttribute('aria-live','polite');
+    if(n){empty.style.display='none'}
+    else{
+      empty.style.display='block';
+      var sg=suggest(raw);
+      empty.innerHTML='مفيش نتائج'+(raw?' لـ "'+MZ.esc(raw)+'"':'')+'.'
+        +(sg.length?'<div class="mz-sug"><span>جرّب:</span>'+sg.map(function(x){return '<a href="'+MZ.esc(x[2])+'">'+MZ.esc(x[1])+'</a>'}).join('')+'</div>':'');
+    }
+  }
+  function moveAct(d){
+    if(!vis.length)return;
+    act=(act+d+vis.length)%vis.length;
+    vis.forEach(function(c,i){c.classList.toggle('mz-act',i===act)});
+    vis[act].scrollIntoView({block:'nearest'});
+  }
+  q.addEventListener('keydown',function(e){
+    if(e.key==='ArrowDown'){e.preventDefault();moveAct(1)}
+    else if(e.key==='ArrowUp'){e.preventDefault();moveAct(-1)}
+    else if(e.key==='Enter'){if(q.value.trim())pushHist(q.value.trim());if(act>=0&&vis[act])location.href=vis[act].getAttribute('href')}
+  });
+  grid.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a.card'):null;
+    if(a&&q.value.trim())pushHist(q.value.trim());
+  },true);
+  W.f=run;
+  q.addEventListener('input',function(){setTimeout(run,0)});
+  drawHist();
+  run();
+}
+function init(){headerBtn();data();initTool();homeSearch();}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init);else init();
 })();
