@@ -256,3 +256,17 @@ html[data-theme="light"] .mz-daily{background:linear-gradient(180deg,#fff,#f7f9f
 html[data-theme="light"] .mz-daily-c strong{color:#0f1730}
 html[data-theme="light"] .mz-daily-c span{color:#4a5578}
 html[data-theme="light"] .mz-daily-b{background:#eef2fb;border-color:#d7ddf0;color:#2b3556}
+/* v16: quick facts */
+.mz-facts{background:#0d1428;border:1px solid #1e2748;border-radius:14px;padding:14px 18px;margin:16px 0}
+.mz-facts>b{display:block;color:#8e99c0;font-size:12px;letter-spacing:.03em;margin-bottom:8px}
+.mz-facts dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mz-facts dl>div{background:#0f1730;border:1px solid #1a2344;border-radius:10px;padding:8px 12px}
+.mz-facts dt{font-size:12px;color:#8e99c0}
+.mz-facts dd{margin:2px 0 0;font-size:14px;color:#e8ecf7;word-break:break-word}
+.mz-facts-b{margin-top:10px}
+.mz-fbtn{background:#121b38;border:1px solid #26325f;color:#c8d2ee;border-radius:9px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer}
+.mz-fbtn:hover{border-color:#5eead4;color:#fff}
+html[data-theme="light"] .mz-facts{background:#fff;border-color:#e2e7f6}
+html[data-theme="light"] .mz-facts dl>div{background:#f7f9ff;border-color:#eef1fa}
+html[data-theme="light"] .mz-facts dd{color:#131a37}
+html[data-theme="light"] .mz-fbtn{background:#eef2fb;border-color:#d7ddf0;color:#2b3556}

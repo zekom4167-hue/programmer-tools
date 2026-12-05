@@ -630,6 +630,43 @@ function daily(){
     });
   });
 }
-function init(){headerBtn();data();initTool();homeSearch();mountCmp();pwa();theme();a11y();shortcuts();perf();version();daily();}
+
+/* ---------- v16: quick facts ---------- */
+function toast(msg){
+  var t=doc.createElement('div');t.className='mz-toast';t.setAttribute('role','status');t.textContent=msg;
+  doc.body.appendChild(t);setTimeout(function(){if(t.parentNode)t.remove()},2600);
+}
+MZ.toast=toast;
+function copyText(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(txt);
+  return new Promise(function(res,rej){
+    var a=doc.createElement('textarea');a.value=txt;doc.body.appendChild(a);a.select();
+    try{doc.execCommand('copy');res()}catch(e){rej(e)}a.remove();
+  });
+}
+MZ.copy=copyText;
+function facts(){
+  var ctx=toolCtx();if(!ctx||ctx.main.querySelector('.mz-facts'))return;
+  var cur=curPage();
+  data().then(function(d){
+    var me=null;for(var i=0;i<d.tools.length;i++)if(d.tools[i].s===cur){me=d.tools[i];break}
+    if(!me)return;
+    var same=d.tools.filter(function(t){return t.c===me.c}).length;
+    var dom=me.u?me.u.replace(/^https?:\/\//,'').split('/')[0]:'';
+    var box=doc.createElement('div');box.className='mz-facts';
+    box.innerHTML='<b>بطاقة سريعة</b><dl>'
+      +'<div><dt>القسم</dt><dd><a href="'+MZ.u('index.html')+'#q='+encodeURIComponent(me.c)+'">'+MZ.esc(me.c)+'</a> ('+same+' أداة)</dd></div>'
+      +'<div><dt>السعر</dt><dd>'+MZ.esc(me.p||'—')+'</dd></div>'
+      +'<div><dt>الموقع الرسمي</dt><dd>'+(me.u?'<a href="'+MZ.esc(me.u)+'" target="_blank" rel="noopener">'+MZ.esc(dom)+'</a>':'—')+'</dd></div>'
+      +'<div><dt>آخر تحقق</dt><dd>'+MZ.esc(me.cd||'—')+'</dd></div>'
+      +'</dl><div class="mz-facts-b"><button type="button" class="mz-fbtn" data-copy="1">نسخ رابط الصفحة</button></div>';
+    var toc=ctx.main.querySelector('.mz-toc');
+    if(toc)ctx.main.insertBefore(box,toc);else ctx.main.appendChild(box);
+    box.querySelector('[data-copy]').addEventListener('click',function(){
+      copyText(location.href).then(function(){toast('تم نسخ الرابط')}).catch(function(){toast('المتصفح منع النسخ')});
+    });
+  });
+}
+function init(){headerBtn();data();initTool();homeSearch();mountCmp();pwa();theme();a11y();shortcuts();perf();version();daily();facts();}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init);else init();
 })();
