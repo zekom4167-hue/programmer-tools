@@ -364,13 +364,42 @@ function homeSearch(){
     sc.sort(function(a,b){return a[0]-b[0]});
     return sc.slice(0,3).filter(function(x){return x[0]<=Math.max(3,w.length-1)});
   }
+  var SYN={
+    'داتابيز':['postgresql.html','mysql.html','mongodb.html','redis.html','sqlite.html','cassandra.html','dynamodb.html'],
+    'قواعد بيانات':['postgresql.html','mysql.html','mongodb.html','redis.html','sqlite.html','cassandra.html','dynamodb.html'],
+    'database':['postgresql.html','mysql.html','mongodb.html','redis.html','sqlite.html','cassandra.html','dynamodb.html'],
+    'حاويات':['docker.html','kubernetes.html','podman.html','helm.html'],
+    'containers':['docker.html','kubernetes.html','podman.html','helm.html'],
+    'استضافة':['vercel.html','netlify.html','heroku.html','railway.html','digitalocean.html','cloudflare.html'],
+    'hosting':['vercel.html','netlify.html','heroku.html','railway.html','digitalocean.html','cloudflare.html'],
+    'اختبار':['jest.html','vitest.html','pytest.html','cypress.html','playwright.html','k6.html'],
+    'testing':['jest.html','vitest.html','pytest.html','cypress.html','playwright.html','k6.html'],
+    'ذكاء اصطناعي':['tensorflow.html','huggingface.html','langchain.html','scikit-learn.html','keras.html','mlflow.html'],
+    'ai':['tensorflow.html','huggingface.html','langchain.html','scikit-learn.html','keras.html','mlflow.html'],
+    'موبايل':['flutter.html','reactnative.html','expo.html','capacitor.html','kotlin.html','androidstudio.html'],
+    'mobile':['flutter.html','reactnative.html','expo.html','capacitor.html','kotlin.html','androidstudio.html'],
+    'واجهات':['react.html','vue.html','svelte.html','angular.html','nextjs.html','solidjs.html'],
+    'frontend':['react.html','vue.html','svelte.html','angular.html','nextjs.html','solidjs.html'],
+    'سيرفر':['nodejs.html','django.html','flask.html','fastapi.html','spring-boot.html','express.html'],
+    'backend':['nodejs.html','django.html','flask.html','fastapi.html','spring-boot.html','express.html']
+  };
+  function synFor(raw){
+    var n=MZ.norm(raw);
+    if(!n)return [];
+    var out=[];
+    for(var k in SYN){if(SYN.hasOwnProperty(k)&&n.indexOf(MZ.norm(k))>=0)out=out.concat(SYN[k])}
+    return out;
+  }
   function run(){
     var raw=q.value.trim(),nw=MZ.norm(raw).split(' ').filter(Boolean);
+    var syn=synFor(raw),synN=0;
     var cat=curCat(),pr=curPr(),fv=favs(),n=0;
     vis=[];act=-1;
     cards.forEach(function(c){
       var ok=true;
       for(var i=0;i<nw.length&&ok;i++)ok=wordOk(nw[i],c._toks);
+      if(!ok&&syn.length&&syn.indexOf(c.getAttribute('href'))>=0)ok=true;
+      if(ok&&nw.length&&syn.indexOf(c.getAttribute('href'))>=0)synN++;
       if(ok&&cat){ok=(cat==='__fav')?fv.indexOf(c._h)>=0:c._c===cat}
       if(ok&&pr){ok=(pr==='مجاني')?c._free:(c._p===pr)}
       c.style.display=ok?'':'none';
@@ -378,7 +407,7 @@ function homeSearch(){
       if(ok){n++;vis.push(c)}
       hl(c,ok?nw:[]);
     });
-    count.textContent=n+' نتيجة';
+    count.textContent=n+' نتيجة'+(synN?' · منها '+synN+' من اقتراحات البحث':'');
     count.setAttribute('aria-live','polite');
     if(n){empty.style.display='none'}
     else{
