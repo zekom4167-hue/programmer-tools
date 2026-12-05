@@ -65,30 +65,53 @@ function build(){
   inp=pal.querySelector('.mz-pal-in');list=pal.querySelector('.mz-pal-list');
   pal.addEventListener('mousedown',function(e){if(e.target.dataset&&e.target.dataset.x)close()});
   inp.addEventListener('input',render);
+  list.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a'):null;
+    if(!a)return;
+    if(a.getAttribute('href')==='#'){e.preventDefault();go(+a.parentNode.dataset.i)}
+  });
   inp.addEventListener('keydown',onKey);
 }
 
+function commands(){
+  return [
+    {n:'تبديل المظهر (فاتح/غامق/تلقائي)',c:'أوامر',_n:MZ.norm('تبديل المظهر theme dark light'),run:function(){var m=MZ.theme.get();MZ.theme.set(m==='system'?'light':m==='light'?'dark':'system');toast('المظهر: '+(m==='system'?'فاتح':m==='light'?'غامق':'تلقائي'))}},
+    {n:'أداة عشوائية',c:'أوامر',_n:MZ.norm('عشوائية random'),run:function(){data().then(function(d){location.href=MZ.u(d.tools[Math.floor(Math.random()*d.tools.length)].s)})}},
+    {n:'المفضلة',c:'أوامر',_n:MZ.norm('المفضلة favorites'),run:function(){location.href=MZ.u('favorites.html')}},
+    {n:'مقارنة الأدوات',c:'أوامر',_n:MZ.norm('مقارنة compare'),run:function(){location.href=MZ.u('compare.html')}},
+    {n:'مسارات التعلّم',c:'أوامر',_n:MZ.norm('مسارات تعلّم paths'),run:function(){location.href=MZ.u('paths.html')}},
+    {n:'إحصاءات الموقع',c:'أوامر',_n:MZ.norm('إحصاءات stats'),run:function(){location.href=MZ.u('stats.html')}},
+    {n:'سجل الإصدارات',c:'أوامر',_n:MZ.norm('سجل الإصدارات changelog'),run:function(){location.href=MZ.u('changelog.html')}},
+    {n:'نسخ رابط الصفحة الحالية',c:'أوامر',_n:MZ.norm('نسخ رابط copy link'),run:function(){copyText(location.href).then(function(){toast('تم نسخ الرابط')})}}
+  ];
+}
 function render(){
   var q=MZ.norm(inp.value),d=DATA||{tools:[],pages:[]},res=[];
+  var cmds=commands();
   if(!q){
-    res=recents().map(find).filter(Boolean).slice(0,6);
-    if(!res.length) res=d.tools.slice(0,6);
+    res=cmds.slice(0,5);
+    var rc=recents().map(find).filter(Boolean).slice(0,4);
+    res=res.concat(rc.length?rc:d.tools.slice(0,3));
   }else{
+    cmds.forEach(function(c){var s=score(q,c);if(s>0){c._s=s;res.push(c)}});
+    res.sort(function(a,b){return (b._s||0)-(a._s||0)});
+    res=res.slice(0,2);
     var sc=[];
     d.tools.forEach(function(t){var s=score(q,t);if(s>0)sc.push([s,t])});
     sc.sort(function(a,b){return b[0]-a[0]});
-    res=sc.slice(0,8).map(function(x){return x[1]});
+    var tps=sc.slice(0,7).map(function(x){return x[1]});
     var ps=d.pages.map(function(p){return [score(q,p),p]}).filter(function(x){return x[0]>0})
       .sort(function(a,b){return b[0]-a[0]}).slice(0,3).map(function(x){return x[1]});
-    res=res.concat(ps);
+    res=res.concat(tps,ps);
   }
   items=res;sel=0;
   var html='',last=null;
   res.forEach(function(t,i){
-    var isTool=!!t.c||t.d!=null;
-    if(isTool!==last){html+='<li class="mz-pal-h" role="presentation">'+(isTool?'أدوات':'صفحات')+'</li>';last=isTool;}
+    var kind=t.run?'cmd':(t.c||t.d!=null)?'tool':'page';
+    if(kind!==last){html+='<li class="mz-pal-h" role="presentation">'+(kind==='cmd'?'أوامر':kind==='tool'?'أدوات':'صفحات')+'</li>';last=kind;}
+    var href=t.run?'#':MZ.u(t.s);
     html+='<li class="mz-pal-i'+(i===0?' on':'')+'" role="option" id="mz-pal-o'+i+'" aria-selected="'+(i===0)+'" data-i="'+i+'">'
-      +'<a href="'+MZ.esc(MZ.u(t.s))+'"><b>'+MZ.esc(t.n)+'</b>'+(t.c?'<small>'+MZ.esc(t.c)+'</small>':'')+'</a></li>';
+      +'<a href="'+MZ.esc(href)+'"><b>'+MZ.esc(t.n)+'</b>'+(t.c?'<small>'+MZ.esc(t.c)+'</small>':'')+'</a></li>';
   });
   if(!res.length) html='<li class="mz-pal-e" role="presentation">مفيش نتائج. جرّب كلمة تانية.</li>';
   list.innerHTML=html;
@@ -105,6 +128,7 @@ function mark(){
 function move(d){if(!items.length)return;sel=(sel+d+items.length)%items.length;mark();}
 function go(i){
   var t=items[i];if(!t)return;
+  if(t.run){close();t.run();return}
   var r=recents().filter(function(x){return x!==t.s});r.unshift(t.s);MZ.store.set('mz_pal_rec',r.slice(0,8));
   location.href=MZ.u(t.s);
 }
