@@ -1,7 +1,7 @@
 /* MZEKO shared UI - v1: command palette */
 (function(){
 'use strict';
-var doc=document;
+var doc=document,W=window;
 var MZ=window.MZ=window.MZ||{};
 var vm=doc.querySelector('meta[name="site-version"]'); MZ.version=vm?vm.content:'dev';
 var cs=doc.currentScript;
@@ -147,6 +147,95 @@ doc.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&pal&&!pal.hidden){e.preventDefault();close();}
 });
 
-function init(){headerBtn();data();}
+
+/* ---------- v2: tool page intelligence ---------- */
+function curPage(){var p=location.pathname.split('/').pop()||'index.html';return p}
+function toolCtx(){
+  var main=doc.querySelector('main');if(!main)return null;
+  if(main.querySelector('.grid'))return null;
+  var h1=main.querySelector('h1');if(!h1)return null;
+  if(!main.querySelector('.tag'))return null;
+  return {main:main,h1:h1};
+}
+function progress(){
+  if(doc.getElementById('mz-prog'))return;
+  var b=doc.createElement('div');b.id='mz-prog';b.setAttribute('aria-hidden','true');b.innerHTML='<i></i>';
+  doc.body.appendChild(b);
+  var bar=b.firstChild;
+  function upd(){
+    var h=doc.documentElement;
+    var max=(h.scrollHeight-h.clientHeight);
+    var v=max>0?Math.min(100,Math.max(0,(h.scrollTop||doc.body.scrollTop)/max*100)):0;
+    bar.style.width=v+'%';
+  }
+  addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
+}
+function toc(ctx){
+  var hs=[].slice.call(ctx.main.querySelectorAll('h2'));
+  if(hs.length<2)return;
+  var nav=doc.createElement('nav');nav.className='mz-toc';nav.setAttribute('aria-label','محتويات الصفحة');
+  var ol=doc.createElement('ol');
+  hs.forEach(function(h,i){
+    if(!h.id)h.id='mz-s'+(i+1);
+    var li=doc.createElement('li'),a=doc.createElement('a');
+    a.href='#'+h.id;a.textContent=h.textContent.trim();a.dataset.t=h.id;
+    li.appendChild(a);ol.appendChild(li);
+  });
+  nav.innerHTML='<b>محتويات الصفحة</b>';
+  nav.appendChild(ol);
+  var anchor=ctx.main.querySelector('p');if(anchor&&anchor.nextSibling)ctx.main.insertBefore(nav,anchor.nextSibling);else ctx.main.insertBefore(nav,hs[0]);
+  if('IntersectionObserver' in W){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          var as=nav.querySelectorAll('a');
+          for(var i=0;i<as.length;i++)as[i].classList.toggle('on',as[i].dataset.t===e.target.id);
+        }
+      });
+    },{rootMargin:'-20% 0px -70% 0px'});
+    hs.forEach(function(h){io.observe(h)});
+  }
+}
+function related(ctx,d){
+  var cur=curPage();
+  var me=null;
+  for(var i=0;i<d.tools.length;i++)if(d.tools[i].s===cur){me=d.tools[i];break;}
+  if(!me||!me.c)return;
+  var same=d.tools.filter(function(t){return t.c===me.c&&t.s!==cur});
+  if(!same.length)return;
+  var idx=d.tools.indexOf(me);
+  var picks=[];for(var k=1;k<=same.length&&picks.length<4;k++){picks.push(same[(k-1)%same.length])}
+  var box=doc.createElement('section');box.className='mz-rel';
+  var h=doc.createElement('h2');h.textContent='أدوات ذات صلة في '+me.c;box.appendChild(h);
+  var g=doc.createElement('div');g.className='mz-rel-grid';
+  picks.forEach(function(t){
+    var a=doc.createElement('a');a.href=t.s;
+    a.innerHTML='<b>'+MZ.esc(t.n)+'</b><small>'+MZ.esc(t.p||'')+'</small>';
+    g.appendChild(a);
+  });
+  box.appendChild(g);
+  // prev / next inside category
+  var ci=d.tools.filter(function(t){return t.c===me.c});
+  var pos=ci.indexOf(me),prev=ci[(pos-1+ci.length)%ci.length],next=ci[(pos+1)%ci.length];
+  if(ci.length>1){
+    var pn=doc.createElement('nav');pn.className='mz-pn';pn.setAttribute('aria-label','التنقل داخل التصنيف');
+    pn.innerHTML='<a href="'+MZ.esc(prev.s)+'"><small>السابق في '+MZ.esc(me.c)+'</small><b>'+MZ.esc(prev.n)+'</b></a>'
+      +'<a class="nx" href="'+MZ.esc(next.s)+'"><small>التالي في '+MZ.esc(me.c)+'</small><b>'+MZ.esc(next.n)+'</b></a>';
+    box.appendChild(pn);
+  }
+  var date=ctx.main.querySelector('p.date');
+  if(date)ctx.main.insertBefore(box,date.nextSibling);else ctx.main.appendChild(box);
+  // breadcrumb
+  var crumb=doc.createElement('nav');crumb.className='mz-crumb';crumb.setAttribute('aria-label','مسار التنقل');
+  crumb.innerHTML='<a href="index.html">الرئيسية</a><span>›</span><a href="index.html#q='+encodeURIComponent(me.c)+'">'+MZ.esc(me.c)+'</a><span>›</span><span>'+MZ.esc(me.n)+'</span>';
+  var back=ctx.main.querySelector('a[href="index.html"]');
+  if(back)back.replaceWith(crumb);else ctx.main.insertBefore(crumb,ctx.main.firstChild);
+}
+function initTool(){
+  var ctx=toolCtx();if(!ctx)return;
+  progress();toc(ctx);
+  data().then(function(d){related(ctx,d)});
+}
+function init(){headerBtn();data();initTool();}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init);else init();
 })();
