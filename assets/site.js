@@ -443,6 +443,32 @@ function mountCmp(){
   }
   data().then(function(){paintTray();syncBtns()});
 }
-function init(){headerBtn();data();initTool();homeSearch();mountCmp();}
+
+/* ---------- v5: PWA (service worker + install) ---------- */
+function pwa(){
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+    try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
+  }
+  var dp=null;
+  function btn(show){
+    var nav=doc.querySelector('header nav');if(!nav)return;
+    var b=doc.getElementById('mz-inst');
+    if(!show){if(b)b.remove();return}
+    if(b)return;
+    b=doc.createElement('button');b.id='mz-inst';b.type='button';b.className='mz-kbd';
+    b.innerHTML='<span>تثبيت</span>⬇';
+    b.setAttribute('aria-label','تثبيت الموقع كتطبيق');
+    b.addEventListener('click',function(){
+      if(!dp)return;
+      dp.prompt();
+      if(dp.userChoice)dp.userChoice.then(function(){dp=null;btn(false)});
+    });
+    nav.insertBefore(b,nav.firstChild);
+  }
+  W.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;btn(true)});
+  W.addEventListener('appinstalled',function(){dp=null;btn(false)});
+  MZ.install={prompt:function(){if(dp){dp.prompt();return true}return false},available:function(){return !!dp}};
+}
+function init(){headerBtn();data();initTool();homeSearch();mountCmp();pwa();}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init);else init();
 })();
