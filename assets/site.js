@@ -382,6 +382,67 @@ function homeSearch(){
   drawHist();
   run();
 }
-function init(){headerBtn();data();initTool();homeSearch();}
+
+/* ---------- v4: compare tray ---------- */
+var CMP='mz_cmp',CMPMAX=3;
+function cmpList(){var a=MZ.store.get(CMP,[]);return Array.isArray(a)?a:[]}
+function cmpSet(a){MZ.store.set(CMP,a.slice(0,CMPMAX));paintTray();syncBtns()}
+function inCmp(h){return cmpList().indexOf(h)>=0}
+function toggleCmp(h){
+  var a=cmpList(),i=a.indexOf(h);
+  if(i>=0)a.splice(i,1);
+  else{if(a.length>=CMPMAX)a.shift();a.push(h)}
+  cmpSet(a);
+}
+function nameOf(h){
+  var d=DATA;if(!d)return h.replace('.html','');
+  for(var i=0;i<d.tools.length;i++)if(d.tools[i].s===h)return d.tools[i].n;
+  for(var j=0;j<d.pages.length;j++)if(d.pages[j].s===h)return d.pages[j].n;
+  return h.replace('.html','');
+}
+function paintTray(){
+  var a=cmpList(),el=doc.getElementById('mz-tray');
+  if(!a.length){if(el)el.remove();return}
+  if(!el){el=doc.createElement('div');el.id='mz-tray';el.className='mz-tray';doc.body.appendChild(el)}
+  el.innerHTML='<div class="mz-tray-in"><b>مقارنة '+a.length+'/'+CMPMAX+'</b>'
+    +a.map(function(h){return '<span class="mz-chip">'+MZ.esc(nameOf(h))+'<button type="button" data-h="'+MZ.esc(h)+'" aria-label="إزالة">×</button></span>'}).join('')
+    +'</div><div class="mz-tray-b">'+(curPage()==='compare.html'?'':'<a class="mz-go" href="compare.html?t='+encodeURIComponent(a.join(','))+'">قارن الآن</a>')+'<button type="button" class="mz-clr">مسح</button></div>';
+  el.querySelector('.mz-clr').addEventListener('click',function(){cmpSet([])});
+  var bs=el.querySelectorAll('.mz-chip button');
+  for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){toggleCmp(this.dataset.h)});
+}
+function syncBtns(){
+  var bs=doc.querySelectorAll('[data-cmp]');
+  for(var i=0;i<bs.length;i++){
+    var on=inCmp(bs[i].dataset.cmp);
+    bs[i].classList.toggle('on',on);
+    bs[i].setAttribute('aria-pressed',on?'true':'false');
+  }
+}
+function cmpBtn(h,cls){
+  var b=doc.createElement('button');
+  b.type='button';b.className='mz-cmpb'+(cls?' '+cls:'');b.dataset.cmp=h;
+  b.innerHTML='⇄';b.title='أضف إلى المقارنة';b.setAttribute('aria-label','أضف إلى المقارنة');
+  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();toggleCmp(h)});
+  return b;
+}
+function mountCmp(){
+  var page=curPage();
+  if(page!=='compare.html'){
+    var cards=doc.querySelectorAll('.grid .card');
+    for(var i=0;i<cards.length;i++){
+      var c=cards[i],fb=c.querySelector('.fb');
+      if(fb&&!fb.querySelector('[data-cmp]'))fb.appendChild(cmpBtn(c.getAttribute('href'),'mini'));
+    }
+    var ctx=toolCtx();
+    if(ctx&&!ctx.main.querySelector('[data-cmp]')){
+      var small=ctx.main.querySelector('small');
+      var b=cmpBtn(page);
+      if(small&&small.parentNode)small.parentNode.insertBefore(b,small.nextSibling);
+    }
+  }
+  data().then(function(){paintTray();syncBtns()});
+}
+function init(){headerBtn();data();initTool();homeSearch();mountCmp();}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init);else init();
 })();
