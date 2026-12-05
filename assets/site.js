@@ -606,6 +606,30 @@ function version(){
     setTimeout(function(){if(t.parentNode)t.remove()},9000);
   }
 }
-function init(){headerBtn();data();initTool();homeSearch();mountCmp();pwa();theme();a11y();shortcuts();perf();version();}
+
+/* ---------- v15: tool of the day + random ---------- */
+function daily(){
+  var grid=doc.querySelector('.grid');
+  if(!grid||doc.querySelector('.mz-daily'))return;
+  var d=new Date(),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  var h=0;for(var i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))>>>0;
+  data().then(function(dd){
+    if(!dd.tools.length)return;
+    var idx=h%dd.tools.length,t=dd.tools[idx];
+    MZ.daily={key:key,index:idx,tool:t.s};
+    var box=doc.createElement('div');box.className='mz-daily';
+    box.innerHTML='<div class="mz-daily-h"><b>أداة اليوم</b><span>بتتغير كل يوم</span></div>'
+      +'<a class="mz-daily-c" href="'+MZ.u(t.s)+'"><strong>'+MZ.esc(t.n)+'</strong><small>'+MZ.esc(t.c)+' · '+MZ.esc(t.p)+'</small><span>'+MZ.esc(t.d||'')+'</span></a>'
+      +'<button type="button" class="mz-daily-b">🎲 أداة عشوائية</button>';
+    var stats=doc.querySelector('.stats');
+    if(stats&&stats.parentNode)stats.parentNode.insertBefore(box,stats.nextSibling);
+    else grid.parentNode.insertBefore(box,grid);
+    box.querySelector('.mz-daily-b').addEventListener('click',function(){
+      var r=Math.floor(Math.random()*dd.tools.length);
+      location.href=MZ.u(dd.tools[r].s);
+    });
+  });
+}
+function init(){headerBtn();data();initTool();homeSearch();mountCmp();pwa();theme();a11y();shortcuts();perf();version();daily();}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init);else init();
 })();
