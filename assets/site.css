@@ -164,3 +164,30 @@ html[data-theme="light"] [style*="color:#5eead4"]{color:#0b6b62!important}
 html[data-theme="light"] [style*="color:#aab4d4"]{color:#4a5578!important}
 html[data-theme="light"] [style*="color:#8e99c0"]{color:#5a6690!important}
 html[data-theme="light"] [style*="color:#fff"]{color:#131a37!important}
+/* v7: learning paths */
+.mz-path{background:#0f1730;border:1px solid #1e2748;border-radius:16px;padding:18px 20px;margin:16px 0}
+html[data-theme="light"] .mz-path{background:#fff;border-color:#e2e7f6}
+.mz-path-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mz-path-h h2{margin:0;font-size:19px}
+.mz-path-n{color:#8e99c0;font-size:13px}
+html[data-theme="light"] .mz-path-n{color:#5a6690}
+.mz-bar{height:7px;background:#0a0f1e;border-radius:99px;margin:12px 0 4px;overflow:hidden}
+html[data-theme="light"] .mz-bar{background:#e8edfa}
+.mz-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5eead4,#7aa2ff);transition:width .25s}
+html[data-theme="light"] .mz-bar i{background:linear-gradient(90deg,#0d9488,#4f74e3)}
+.mz-steps{list-style:none;margin:10px 0 0;padding:0}
+.mz-step{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid #1a2344}
+html[data-theme="light"] .mz-step{border-top-color:#eef1fa}
+.mz-step:first-child{border-top:0}
+.mz-step input{margin-top:6px;width:17px;height:17px;accent-color:#5eead4;flex:none;cursor:pointer}
+.mz-step label{flex:1;cursor:pointer}
+.mz-step b{color:#e8ecf7;font-size:15px}
+html[data-theme="light"] .mz-step b{color:#131a37}
+.mz-step small{display:block;color:#8e99c0;font-size:13px}
+html[data-theme="light"] .mz-step small{color:#5a6690}
+.mz-step.done b{color:#6f7aa3;text-decoration:line-through}
+.mz-step a{color:#5eead4;font-size:13px;white-space:nowrap}
+html[data-theme="light"] .mz-step a{color:#0f766e}
+.mz-path-f{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mz-path-f .mz-go{font-size:13px;padding:7px 14px}
+.mz-path-f .mz-clr{font-size:12px;padding:6px 12px}
