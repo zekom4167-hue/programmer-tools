@@ -508,6 +508,58 @@ function theme(){
   apply();
   MZ.theme={set:function(m){mode=m;MZ.store.set(K,m);apply()},get:function(){return mode},resolved:resolved};
 }
-function init(){headerBtn();data();initTool();homeSearch();mountCmp();pwa();theme();}
+
+/* ---------- v9: shortcuts + a11y ---------- */
+function a11y(){
+  var main=doc.querySelector('main')||doc.querySelector('.grid');
+  if(main&&!main.id)main.id='mz-main';
+  if(main&&!doc.querySelector('.mz-skip')){
+    var a=doc.createElement('a');a.className='mz-skip';a.href='#'+main.id;a.textContent='تخطَّ إلى المحتوى';
+    doc.body.insertBefore(a,doc.body.firstChild);
+  }
+  var page=curPage();
+  var links=doc.querySelectorAll('header nav a');
+  for(var i=0;i<links.length;i++){
+    var h=(links[i].getAttribute('href')||'').split('/').pop();
+    if(h===page)links[i].setAttribute('aria-current','page');
+  }
+}
+var helpBox=null;
+function help(){
+  if(helpBox){helpBox.hidden=false;return}
+  helpBox=doc.createElement('div');helpBox.className='mz-help';helpBox.hidden=true;
+  helpBox.innerHTML='<div class="mz-help-bg" data-hx="1"></div><div class="mz-help-box" role="dialog" aria-modal="true" aria-label="اختصارات لوحة المفاتيح">'
+   +'<button type="button" class="mz-help-x" aria-label="إغلاق">×</button><h2>اختصارات لوحة المفاتيح</h2><p>بتشتغل في أي صفحة على الموقع</p><ul class="mz-keys">'
+   +'<li><span>بحث سريع في كل الموقع</span><kbd>Ctrl</kbd> + <kbd>K</kbd></li>'
+   +'<li><span>فتح هذه القائمة</span><kbd>?</kbd></li>'
+   +'<li><span>التركيز على مربع البحث</span><kbd>/</kbd></li>'
+   +'<li><span>تبديل المظهر (تلقائي ← فاتح ← غامق)</span><kbd>t</kbd></li>'
+   +'<li><span>تنقّل في نتائج البحث</span><kbd>↑</kbd> <kbd>↓</kbd></li>'
+   +'<li><span>فتح النتيجة المختارة</span><kbd>Enter</kbd></li>'
+   +'<li><span>إغلاق أي نافذة</span><kbd>Esc</kbd></li>'
+   +'</ul></div>';
+  doc.body.appendChild(helpBox);
+  helpBox.addEventListener('click',function(e){if(e.target.dataset.hx||e.target.classList.contains('mz-help-x'))helpBox.hidden=true});
+  helpBox.hidden=false;
+}
+function shortcuts(){
+  doc.addEventListener('keydown',function(e){
+    var t=e.target||{},tag=(t.tagName||'').toLowerCase();
+    var typing=tag==='input'||tag==='textarea'||tag==='select'||t.isContentEditable;
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='?'&&!typing){e.preventDefault();if(helpBox&&!helpBox.hidden){helpBox.hidden=true}else help();return}
+    if(e.key==='Escape'&&helpBox&&!helpBox.hidden){helpBox.hidden=true;return}
+    if(e.key==='/'&&!typing){
+      var q=doc.getElementById('q')||doc.querySelector('input[type=search]');
+      if(q){e.preventDefault();q.focus()}
+      return;
+    }
+    if((e.key==='t'||e.key==='T')&&!typing&&MZ.theme){
+      var m=MZ.theme.get();
+      MZ.theme.set(m==='system'?'light':m==='light'?'dark':'system');
+    }
+  });
+}
+function init(){headerBtn();data();initTool();homeSearch();mountCmp();pwa();theme();a11y();shortcuts();}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init);else init();
 })();
