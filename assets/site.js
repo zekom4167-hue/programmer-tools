@@ -587,6 +587,25 @@ function perf(){
   var vids=doc.querySelectorAll('video');
   for(var k=0;k<vids.length;k++){if(vids[k].getAttribute('preload')==='metadata')vids[k].setAttribute('preload','none')}
 }
-function init(){headerBtn();data();initTool();homeSearch();mountCmp();pwa();theme();a11y();shortcuts();perf();}
+
+/* ---------- v14: version badge + what's new ---------- */
+function version(){
+  var f=doc.querySelector('footer');
+  if(f&&!doc.getElementById('mz-ver')){
+    var s=doc.createElement('div');s.id='mz-ver';s.className='mz-ver';
+    s.innerHTML='الإصدار <b>'+MZ.esc(MZ.version)+'</b> · <a href="'+MZ.u('changelog.html')+'">الجديد في الموقع</a>';
+    f.appendChild(s);
+  }
+  var K='mz_seen_ver',seen=MZ.store.get(K,'');
+  if(seen!==MZ.version&&MZ.version!=='dev'){
+    MZ.store.set(K,MZ.version);
+    var t=doc.createElement('div');t.className='mz-toast';t.setAttribute('role','status');
+    t.innerHTML='<b>الموقع اتحدّث</b> — الإصدار '+MZ.esc(MZ.version)+'. <a href="'+MZ.u('changelog.html')+'">شوف الجديد</a><button type="button" aria-label="إغلاق">×</button>';
+    doc.body.appendChild(t);
+    t.querySelector('button').addEventListener('click',function(){t.remove()});
+    setTimeout(function(){if(t.parentNode)t.remove()},9000);
+  }
+}
+function init(){headerBtn();data();initTool();homeSearch();mountCmp();pwa();theme();a11y();shortcuts();perf();version();}
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init);else init();
 })();

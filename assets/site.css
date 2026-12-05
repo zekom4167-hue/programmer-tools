@@ -232,3 +232,13 @@ nav a[aria-current="page"]{color:#5eead4;font-weight:700}
 /* v13: performance */
 .grid .card{content-visibility:auto;contain-intrinsic-size:auto 130px}
 .mz-rel-grid a,.mz-cmp-res button{contain:layout style}
+/* v14: version badge + toast */
+.mz-ver{font-size:12px;color:#6f7aa3;margin-top:8px}
+.mz-ver b{color:#8e99c0;font-weight:700}
+.mz-toast{position:fixed;bottom:18px;left:18px;z-index:9500;max-width:320px;background:#121b38;border:1px solid #2a3669;border-radius:14px;padding:12px 16px;color:#e8ecf7;font-size:14px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center}
+.mz-toast b{color:#5eead4}
+.mz-toast a{color:#5eead4;white-space:nowrap}
+.mz-toast button{background:transparent;border:0;color:#8e99c0;font-size:17px;cursor:pointer;margin-inline-start:auto}
+html[data-theme="light"] .mz-toast{background:#fff;border-color:#d7ddf0;box-shadow:0 12px 40px rgba(20,30,70,.18)}
+html[data-theme="light"] .mz-toast b{color:#0b6b62}
+@media(max-width:600px){.mz-toast{left:10px;right:10px;bottom:10px;max-width:none}}
