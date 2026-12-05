@@ -34,12 +34,13 @@ footer{text-align:center;color:#6f7aa3;padding:32px 6vw;border-top:1px solid #1e
 <script>
 document.addEventListener('DOMContentLoaded',function(){
  var KEY='mz_fav',q=document.getElementById('q'),list=document.getElementById('list'),msg=document.getElementById('msg');
+ var render=function(){};
  function get(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
  function set(a){localStorage.setItem(KEY,JSON.stringify(a));render()}
  function flash(t){msg.textContent=t;setTimeout(function(){msg.textContent=''},2500)}
  MZ.data().then(function(d){
   var map={};d.tools.forEach(function(t){map[t.s]=t});
-  function render(){
+  render=function(){
    var favs=get(),v=(q.value||'').toLowerCase().trim();
    var items=favs.map(function(h){return map[h]}).filter(Boolean);
    if(v)items=items.filter(function(t){return (t.n+' '+t.e+' '+(t.d||'')).toLowerCase().indexOf(v)>=0});
@@ -49,8 +50,8 @@ document.addEventListener('DOMContentLoaded',function(){
     return '<a class="card" href="'+t.s+'"><button type="button" class="rm" data-h="'+t.s+'" aria-label="إزالة من المفضلة">×</button><h3>'+t.n+'</h3><small>'+t.c+' · '+t.p+'</small><p>'+(t.d||'')+'</p></a>';
    }).join('')+'</div>';
    list.querySelectorAll('.rm').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();set(get().filter(function(x){return x!==b.dataset.h}))})});
-  }
-  q.addEventListener('input',render);
+  };
+  q.addEventListener('input',function(){render()});
   window.addEventListener('storage',function(e){if(e.key===KEY)render()});
   document.getElementById('exp').addEventListener('click',function(){
    var blob=new Blob([JSON.stringify(get(),null,2)],{type:'application/json'});
