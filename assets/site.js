@@ -6,6 +6,8 @@ var MZ=window.MZ=window.MZ||{};
 var vm=doc.querySelector('meta[name="site-version"]'); MZ.version=vm?vm.content:'dev';
 var cs=doc.currentScript;
 MZ.base=cs?((cs.getAttribute('src')||'assets/site.js').replace(/[^/]*$/,'')):'assets/';
+MZ.root=MZ.base.charAt(0)==='/'?MZ.base.replace(/assets\/$/,''):'';
+MZ.u=function(p){return MZ.root+p};
 
 MZ.norm=function(s){return String(s==null?'':s).toLowerCase()
   .replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g,'')
@@ -86,7 +88,7 @@ function render(){
     var isTool=!!t.c||t.d!=null;
     if(isTool!==last){html+='<li class="mz-pal-h" role="presentation">'+(isTool?'أدوات':'صفحات')+'</li>';last=isTool;}
     html+='<li class="mz-pal-i'+(i===0?' on':'')+'" role="option" id="mz-pal-o'+i+'" aria-selected="'+(i===0)+'" data-i="'+i+'">'
-      +'<a href="'+MZ.esc(t.s)+'"><b>'+MZ.esc(t.n)+'</b>'+(t.c?'<small>'+MZ.esc(t.c)+'</small>':'')+'</a></li>';
+      +'<a href="'+MZ.esc(MZ.u(t.s))+'"><b>'+MZ.esc(t.n)+'</b>'+(t.c?'<small>'+MZ.esc(t.c)+'</small>':'')+'</a></li>';
   });
   if(!res.length) html='<li class="mz-pal-e" role="presentation">مفيش نتائج. جرّب كلمة تانية.</li>';
   list.innerHTML=html;
@@ -104,7 +106,7 @@ function move(d){if(!items.length)return;sel=(sel+d+items.length)%items.length;m
 function go(i){
   var t=items[i];if(!t)return;
   var r=recents().filter(function(x){return x!==t.s});r.unshift(t.s);MZ.store.set('mz_pal_rec',r.slice(0,8));
-  location.href=t.s;
+  location.href=MZ.u(t.s);
 }
 function onKey(e){
   var k=e.key;
@@ -209,7 +211,7 @@ function related(ctx,d){
   var h=doc.createElement('h2');h.textContent='أدوات ذات صلة في '+me.c;box.appendChild(h);
   var g=doc.createElement('div');g.className='mz-rel-grid';
   picks.forEach(function(t){
-    var a=doc.createElement('a');a.href=t.s;
+    var a=doc.createElement('a');a.href=MZ.u(t.s);
     a.innerHTML='<b>'+MZ.esc(t.n)+'</b><small>'+MZ.esc(t.p||'')+'</small>';
     g.appendChild(a);
   });
@@ -219,15 +221,15 @@ function related(ctx,d){
   var pos=ci.indexOf(me),prev=ci[(pos-1+ci.length)%ci.length],next=ci[(pos+1)%ci.length];
   if(ci.length>1){
     var pn=doc.createElement('nav');pn.className='mz-pn';pn.setAttribute('aria-label','التنقل داخل التصنيف');
-    pn.innerHTML='<a href="'+MZ.esc(prev.s)+'"><small>السابق في '+MZ.esc(me.c)+'</small><b>'+MZ.esc(prev.n)+'</b></a>'
-      +'<a class="nx" href="'+MZ.esc(next.s)+'"><small>التالي في '+MZ.esc(me.c)+'</small><b>'+MZ.esc(next.n)+'</b></a>';
+    pn.innerHTML='<a href="'+MZ.esc(MZ.u(prev.s))+'"><small>السابق في '+MZ.esc(me.c)+'</small><b>'+MZ.esc(prev.n)+'</b></a>'
+      +'<a class="nx" href="'+MZ.esc(MZ.u(next.s))+'"><small>التالي في '+MZ.esc(me.c)+'</small><b>'+MZ.esc(next.n)+'</b></a>';
     box.appendChild(pn);
   }
   var date=ctx.main.querySelector('p.date');
   if(date)ctx.main.insertBefore(box,date.nextSibling);else ctx.main.appendChild(box);
   // breadcrumb
   var crumb=doc.createElement('nav');crumb.className='mz-crumb';crumb.setAttribute('aria-label','مسار التنقل');
-  crumb.innerHTML='<a href="index.html">الرئيسية</a><span>›</span><a href="index.html#q='+encodeURIComponent(me.c)+'">'+MZ.esc(me.c)+'</a><span>›</span><span>'+MZ.esc(me.n)+'</span>';
+  crumb.innerHTML='<a href="'+MZ.u('index.html')+'">الرئيسية</a><span>›</span><a href="'+MZ.u('index.html')+'#q='+encodeURIComponent(me.c)+'">'+MZ.esc(me.c)+'</a><span>›</span><span>'+MZ.esc(me.n)+'</span>';
   var back=ctx.main.querySelector('a[href="index.html"]');
   if(back)back.replaceWith(crumb);else ctx.main.insertBefore(crumb,ctx.main.firstChild);
 }
@@ -406,7 +408,7 @@ function paintTray(){
   if(!el){el=doc.createElement('div');el.id='mz-tray';el.className='mz-tray';doc.body.appendChild(el)}
   el.innerHTML='<div class="mz-tray-in"><b>مقارنة '+a.length+'/'+CMPMAX+'</b>'
     +a.map(function(h){return '<span class="mz-chip">'+MZ.esc(nameOf(h))+'<button type="button" data-h="'+MZ.esc(h)+'" aria-label="إزالة">×</button></span>'}).join('')
-    +'</div><div class="mz-tray-b">'+(curPage()==='compare.html'?'':'<a class="mz-go" href="compare.html?t='+encodeURIComponent(a.join(','))+'">قارن الآن</a>')+'<button type="button" class="mz-clr">مسح</button></div>';
+    +'</div><div class="mz-tray-b">'+(curPage()==='compare.html'?'':'<a class="mz-go" href="'+MZ.u('compare.html')+'?t='+encodeURIComponent(a.join(','))+'">قارن الآن</a>')+'<button type="button" class="mz-clr">مسح</button></div>';
   el.querySelector('.mz-clr').addEventListener('click',function(){cmpSet([])});
   var bs=el.querySelectorAll('.mz-chip button');
   for(var i=0;i<bs.length;i++)bs[i].addEventListener('click',function(){toggleCmp(this.dataset.h)});
